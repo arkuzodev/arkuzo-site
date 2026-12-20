@@ -18,17 +18,23 @@ link.onpointerleave=()=>{gsap.to(link,{x:0,y:0,duration:.5,overwrite:true});gsap
 link.onclick=document.querySelector(".invite").onclick=async e=>{
  if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||e.button)return
  e.preventDefault();if(exiting)return;exiting=true
- const start=performance.now(),delay=reduced.matches?0:900
- if(delay){
-  gsap.to(state,{fly:1,duration:.95,ease:'power2.in'})
-  gsap.to('header,main,footer',{opacity:0,duration:.4})
- }
+ // Keep the horizon and emblem intact while Discord resolves the invite.
+ const motion=!reduced.matches
+ const settle=motion ? gsap.to(state,{fly:1,duration:.58,ease:'power2.inOut'}) : Promise.resolve()
+ if(motion)gsap.to('header,main,footer',{opacity:0,duration:.24,overwrite:'auto'})
  const invite=fetch('https://discord.com/api/v10/invites/arkuzo',{credentials:'omit',referrerPolicy:'no-referrer'}).then(r=>r.status===404?link.dataset.fallback:link.href).catch(()=>link.href)
- const url=await Promise.race([invite,new Promise(resolve=>setTimeout(()=>resolve(link.href),1650))])
- await new Promise(resolve=>setTimeout(resolve,Math.max(0,delay-performance.now()+start)))
+ const destination=Promise.race([invite,new Promise(resolve=>setTimeout(()=>resolve(link.href),1650))])
+ const [url]=await Promise.all([destination,settle])
  location.assign(url)
 }
-window.onpageshow=e=>{if(e.persisted){exiting=false;gsap.killTweensOf(state);state.fly=0;gsap.set('header,main,footer',{opacity:1})}}
+window.onpageshow=e=>{
+ if(!e.persisted||!exiting)return
+ exiting=false
+ gsap.killTweensOf(state)
+ Object.assign(state,{fly:0,zoom:1,assembly:0,hot:0})
+ gsap.set('header,main,footer',{opacity:1})
+ gsap.set(link,{x:0,y:0})
+}
 canvas.addEventListener("webglcontextlost",()=>canvas.style.opacity=0);canvas.addEventListener("webglcontextrestored",()=>canvas.style.opacity=1)
 const renderer=new T.WebGLRenderer({canvas,antialias:false,alpha:true,powerPreference:'high-performance'})
 const scene=new T.Scene(),camera=new T.OrthographicCamera(-1,1,1,-1,.1,100)
@@ -240,25 +246,26 @@ if(!reduced.matches){
 function frame(now){
  const dt=Math.max(0,Math.min(.06,(now-prev)/1000));prev=now
  if(!reduced.matches)elapsed+=dt
- const t=elapsed,asp=w/h,z=state.zoom+state.fly*10
+ const t=elapsed,asp=w/h,z=state.zoom
  const r=Math.min(mobile?.17:.293,asp*(mobile?.37:.208))
- const x=asp*(mobile?.5:.716),y=mobile?.742:.646
+ const x=asp*(mobile?.5:.716-.216*state.fly)
+ const y=mobile?.742-.058*state.fly:.646+.044*state.fly
  const dr=u.drift.value
- dr.lerp(reduced.matches?{x:0,y:0}:pointer,1-Math.exp(-dt*4))
- u.clock.value=t;u.hot.value=state.hot
+ dr.lerp((reduced.matches||exiting)?{x:0,y:0}:pointer,1-Math.exp(-dt*4))
+ u.clock.value=t;u.hot.value=state.hot*(1-state.fly)+.6*state.fly
  u.center.value.set(x+dr.x*.012,y+dr.y*.009)
- u.radius.value=r*Math.min(2,z);u.sea.value=(mobile?.548:.36)-(z-1)*.27
+ u.radius.value=r*Math.min(2,z);u.sea.value=(mobile?.548:.36)-(z-1)*.27-(mobile?.16:.032)*state.fly
  logo.position.set(x*2-asp+dr.x*.044,y*2-1+r*(-.065+.033*Math.sin(t*1.17))+dr.y*.033,0)
- logo.scale.setScalar(r*1.13*z)
- logo.rotation.set(.11+.06*Math.sin(t*.72)-dr.y*.2,-.23+.12*Math.sin(.82*t)+.34*dr.x+.28*state.hot,.025*Math.sin(t*.53))
+ logo.scale.setScalar(r*1.13*z*(1+.11*state.fly))
+ logo.rotation.set(.11+.06*Math.sin(t*.72)-dr.y*.2,-.23+.12*Math.sin(.82*t)+.34*dr.x+.28*state.hot*(1-state.fly),.025*Math.sin(t*.53))
  logo.children.forEach((m,i)=>{
-  const k=state.assembly+state.fly*.72
+  const k=state.assembly
   m.position.set([1.7,1,-1.3][i]*k,[-1.3,.52,1.36][i]*k,0)
   m.rotation.y=(i-1.3)*k*2.8
  })
  renderer.setRenderTarget(backdrop)
  renderer.render(environment,camera)
- const side=Math.min(2.8,1.98*r*z+state.assembly*1.35+state.fly)
+ const side=Math.min(2.8,1.98*r*z*(1+.11*state.fly)+state.assembly*1.35)
  const size=Math.min(1280,Math.ceil(h*(mobile?.49:.78)*renderer.getPixelRatio()*2))
  if(markTarget.width!==size)markTarget.setSize(size,size)
  const cx=logo.position.x*.5+asp*.5,cy=logo.position.y*.5+.5
