@@ -1,0 +1,34 @@
+@font-face{font-family:Manrope;src:url(assets/fonts/manrope.woff2);font-weight:200 800;font-display:swap}
+*{box-sizing:border-box}
+body{margin:0;background:#010309 url(assets/eclipse.jpg) center/100% 100% no-repeat;color:#fff;font:600 clamp(14px,1.15vw,22px) Manrope,Arial,sans-serif;height:100vh;height:100dvh;overflow:hidden}
+canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+header,footer,nav,a{display:flex;align-items:center}
+header,footer{position:absolute;left:4%;right:4%;justify-content:space-between}
+header{top:max(4%,env(safe-area-inset-top))}
+footer{bottom:max(3.6%,env(safe-area-inset-bottom));font-size:.85em;color:#c3c6d0;text-shadow:0 1px 5px #000}
+nav{gap:2em}
+a{gap:.55em;color:inherit;text-decoration:none;transition:color .25s}
+header nav{text-shadow:0 1px 5px #000}header nav>*{min-height:44px}
+nav a:hover{color:#8ac2ff}
+svg{width:1.26em;height:1.26em;fill:currentColor}
+.brand{font-size:1.52em;letter-spacing:-.06em;font-weight:800}
+img{width:1.65em}
+main{position:absolute;top:42%;left:5%;transform:translateY(-50%)}
+h1{font-size:12.95vw;font-weight:800;margin:0 0 .205em -.05em;line-height:.98;letter-spacing:-.058em;transform:scaleX(1.11);transform-origin:left}
+.discord{width:max-content;background:white;border-radius:4em;position:relative;overflow:hidden;isolation:isolate;color:#03060a;font-size:clamp(16px,1.6vw,32px);font-weight:800;letter-spacing:-.045em;padding:.84em 1.42em;box-shadow:0 0 28px #489aff22;transition:box-shadow .3s}
+.discord svg:last-child{margin-left:.5em;width:1em}
+.discord:before{content:'';position:absolute;inset:-60%;background:linear-gradient(112deg,transparent 35%,#9ad4ff 46%,#fff 51%,#abcfff 54%,transparent 64%);transform:translateX(-80%);z-index:-1}
+.discord:hover:before{transform:translateX(80%);transition:transform .85s}
+.discord:hover{box-shadow:0 0 44px #679bff80}
+@media(max-aspect-ratio:1/1){
+body{background-image:url(assets/eclipse-mobile.jpg)}
+main{left:50%;top:71%;transform:translate(-50%,-50%);display:grid;justify-items:center}
+h1{font-size:min(25vw,14vh);text-shadow:0 3px 22px #000b;transform-origin:center;margin:0 0 .38em -.05em}
+.brand{font-size:1.24em;gap:.35em}
+nav{gap:1.2em}
+header{font-size:clamp(11px,3.3vw,16px);top:max(2%,env(safe-area-inset-top))}
+footer{font-size:12px}
+.discord{font-size:clamp(16px,4.6vw,24px)}
+}
+@media(max-height:500px){header{top:1%}footer{bottom:2%}.brand{font-size:1.2em}.discord{font-size:14px}h1{font-size:min(12.95vw,22vh)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
