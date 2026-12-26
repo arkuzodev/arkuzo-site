@@ -70,7 +70,7 @@ with sync_playwright() as pw:
     page.wait_for_timeout(900)
 
     # Every theme, half of them from the dock and the rest from the library: it changes and really draws.
-    app.locator('.wp-card').nth(4).wait_for()
+    app.locator('.wp-card').nth(2).wait_for()
     themes = page.evaluate("fetch('data.json').then(r => r.json()).then(d => d.themes)")
     for t in themes:
         if t['id'] == 'LiveWeather' or part == 'window': continue
