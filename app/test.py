@@ -33,7 +33,7 @@ with sync_playwright() as pw:
     app = page.frame_locator('.win iframe')
     shot = lambda name: out and page.screenshot(path=f'{out}/{name}.png')
     ready = lambda name: page.wait_for_function("n => document.querySelectorAll('.walls iframe').length === 1 && document.querySelector('.walls iframe.on')?.src.includes('/' + n + '/')", arg=name, timeout=25000)
-    wall = lambda js: page.locator('.walls iframe.on').element_handle().content_frame().evaluate(js)
+    wall = lambda js, arg=None: page.locator('.walls iframe.on').element_handle().content_frame().evaluate(js, arg)
     ready('LiveWeather')
     assert page.evaluate('scrollY') == 0, 'the window pulled the page down'
     page.locator('.try').click()
@@ -64,7 +64,7 @@ with sync_playwright() as pw:
     page.wait_for_timeout(300)
     assert wall('got.length'), 'the slider does nothing'
 
-    # Pause stops the frames, and so does scrolling past the desktop.
+    # Pause stops the frames.
     frames = "new Promise(r => { let n = 0, f = () => { n++; requestAnimationFrame(f) }; requestAnimationFrame(f); setTimeout(() => r(n), 600) })"
     assert wall(frames) > 10
     app.locator('.status-pill').click()
@@ -72,9 +72,6 @@ with sync_playwright() as pw:
     assert wall(frames) == 0, 'still draws while paused'
     app.locator('.status-pill').click()
     page.wait_for_timeout(200)
-    page.evaluate('scrollTo(0, 1e6)')
-    page.wait_for_timeout(400)
-    if page.evaluate("document.querySelector('.screen').getBoundingClientRect().bottom") <= 0: assert wall(frames) == 0, 'draws out of sight'
     page.evaluate("document.querySelector('.desk').scrollIntoView({block: 'end'})")
     page.wait_for_timeout(400)
 
@@ -149,6 +146,47 @@ with sync_playwright() as pw:
     page.locator('.arrange button').click()
     page.wait_for_timeout(500)
     assert page.locator('.win').is_visible()
+    browser.close()
+
+    # The widgets on the desktop take clicks, beside the headline and behind the window alike.
+    browser = pw.chromium.launch(channel='msedge', args=['--mute-audio'])
+    page = browser.new_page(viewport={'width': 1920, 'height': 1080})
+    page.goto(URL)
+    app = page.frame_locator('.win iframe')
+    ready('LiveWeather')
+    align()
+    app.locator('.nav-tabs').get_by_text('Widgets', exact=True).click()
+    app.get_by_role('switch', name='Music player', exact=True).click()
+    app.get_by_role('switch', name='Profile switcher', exact=True).click()
+    app.locator('#btn-min').click()
+    page.wait_for_timeout(1500)
+    inner = "document.querySelector('#arkuzo-global-overlay-host').shadowRoot"
+    middle = lambda css, n=0: wall("([css, n]) => { const r = %s.querySelectorAll(css)[n].getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2] }" % inner, [css, n])
+    for view in ('desk', 'hero'):
+        if view == 'hero': page.evaluate('scrollTo(0, 0)'); page.wait_for_timeout(500)
+        for row in (1, 0):
+            page.mouse.click(*middle('.pf-row', row))
+            page.wait_for_timeout(400)
+            assert wall(inner + ".querySelector('.pf-row.current')?.innerText") == ['Everyday', 'Focus'][row], (view, row)
+    # Using a profile replaces the widgets, so the player is switched on again.
+    align()
+    page.locator('.dock .app').click()
+    page.wait_for_timeout(700)
+    app.get_by_role('switch', name='Music player', exact=True).click()
+    app.locator('#btn-min').click()
+    page.wait_for_timeout(1500)
+    title = lambda: wall(inner + ".querySelector('[data-mc=toggle]').title")
+    before = title()
+    page.mouse.click(*middle('[data-mc=toggle]'))
+    page.wait_for_timeout(1500)
+    assert {before, title()} == {'Pause', 'Play'}, (before, title())
+
+    # Out of sight: no frames.
+    page.set_viewport_size({'width': 1024, 'height': 600})
+    page.evaluate('scrollTo(0, 1e6)')
+    page.wait_for_timeout(700)
+    assert page.evaluate("document.querySelector('.screen').getBoundingClientRect().bottom") <= 0
+    assert wall(frames) == 0, 'draws out of sight'
     browser.close()
 
 assert not bad, bad[:8]

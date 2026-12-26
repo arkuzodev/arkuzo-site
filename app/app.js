@@ -22,7 +22,7 @@ const s = {
   profiles: [{name: 'Everyday', overlay: {...defaults}}, {name: 'Focus', overlay: {...defaults, showPc: false}},
     {name: 'Everything', overlay: {...defaults, showWeather: true, showGpu: true, showAgents: true, showMusic: true}}],
   paused: false, enabled: true, autoPause: true, startup: true, hidePinned: true, admin: false, channel: 'main', language: 'en',
-  quality: 'high', battery: 'same', rotation: {mode: 'off', favorites: false, shuffle: false, minutes: 60, dayTheme: '', nightTheme: '', dayAt: '07:00', nightAt: '19:00', problem: ''}
+  quality: phone.matches ? 'balanced' : 'high', battery: 'same', rotation: {mode: 'off', favorites: false, shuffle: false, minutes: 60, dayTheme: '', nightTheme: '', dayAt: '07:00', nightAt: '19:00', problem: ''}
 }
 // The demo is quiet until someone switches a sound on.
 const preset = {ElSilbon: {whistle: false}}
@@ -362,7 +362,7 @@ addEventListener('keydown', e => { if (e.key === 'Escape' && screenEl.classList.
 // ---------- the mouse on the desktop ----------
 const inside = (r, x, y) => r && x >= r.x && y >= r.y && x <= r.x + r.w && y <= r.y + r.h
 function mouse(e, phase) {
-  const top = walls.getBoundingClientRect(), x = e.clientX - top.left, y = e.clientY - top.top, free = e.target.matches('.hero, .desk, .stage')
+  const top = walls.getBoundingClientRect(), x = e.clientX - top.left, y = e.clientY - top.top, free = e.target.matches('.hero, .desk, .boxes')
   if (phase === 'down' || !free) pointer = {x, y}
   if (!running() || !current) return
   const page = current.frame.contentWindow
