@@ -1,6 +1,8 @@
 // Fills app/ui, app/themes and app/data.json from a published version of the app, so the page runs the real thing.
+// Run it after every release of the app and after every change to app.js, app.css or shim.js:
 // node build-app.mjs ../arkuzo-wallpaper-app [origin/main]     (needs git, tar and ffmpeg)
 import {execFileSync as run} from 'node:child_process'
+import {createHash} from 'node:crypto'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
@@ -10,6 +12,11 @@ const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'arkuzo-')), app = path.join(i
 run('git', ['-C', repo, 'archive', '-o', path.join(tmp, 'a.tar'), rev, 'VERSION', 'ui', 'wallpapers', 'workshop', 'src/WallpaperHost.cs'])
 run('tar', ['-xf', 'a.tar'], {cwd: tmp})
 const read = f => fs.readFileSync(path.join(tmp, f), 'utf8').replace(/^\uFEFF/, '').replace(/\r\n/g, '\n')
+// Cloudflare keeps scripts for hours, so every one of them carries a version.
+const stamp = createHash('sha1')
+for (const f of ['shim.js', 'app.js', 'app.css']) stamp.update(fs.readFileSync(path.join(app, f)))
+const v = read('VERSION').trim() + '-' + stamp.digest('hex').slice(0, 6)
+const fresh = html => html.replace(/\b(src|href)="(?!https?:|data:)([^"?]+\.(?:js|css))(?:\?[^"]*)?"/g, `$1="$2?v=${v}"`)
 for (const d of ['ui', 'themes']) fs.rmSync(path.join(app, d), {recursive: true, force: true})
 
 // Nothing on the page may talk to another server, whatever a theme asks for.
@@ -17,7 +24,7 @@ const csp = `<meta http-equiv="Content-Security-Policy" content="default-src 'se
 const head = (file, tags) => {
   const html = fs.readFileSync(file, 'utf8'), next = html.replace(/<head\b[^>]*>/i.test(html) ? /<head\b[^>]*>/i : /<!doctype[^>]*>(\s*<html[^>]*>)?/i, m => m + '\n<meta name="robots" content="noindex">\n' + csp + tags)
   if (next === html) throw Error('No place for the scripts in ' + file)
-  fs.writeFileSync(file, next)
+  fs.writeFileSync(file, fresh(next))
 }
 
 fs.cpSync(path.join(tmp, 'ui'), path.join(app, 'ui'), {recursive: true})
@@ -47,4 +54,6 @@ for (const root of ['wallpapers', 'workshop']) for (const id of fs.readdirSync(p
 themes.sort((a, b) => a.workshop - b.workshop || a.name.localeCompare(b.name))
 fs.writeFileSync(path.join(app, 'data.json'), JSON.stringify({version: read('VERSION').trim(), themes}))
 fs.rmSync(tmp, {recursive: true, force: true})
-console.log(themes.length + ' themes')
+const index = path.join(app, 'index.html')
+fs.writeFileSync(index, fresh(fs.readFileSync(index, 'utf8')))
+console.log(themes.length + ' themes, ' + v)
