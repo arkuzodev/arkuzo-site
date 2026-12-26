@@ -1,4 +1,4 @@
-"""Clicks through the real app on the page. From the site's folder: python app/test.py [folder for pictures] [address] [themes|window]"""
+"""Clicks through the real app on the page. From the site's folder: python app/test.py [folder for pictures] [address] [themes|window|phone]"""
 import functools, http.server, sys, threading
 from playwright.sync_api import sync_playwright
 
@@ -22,6 +22,36 @@ own = URL.split('/app/')[0]
 bad = []
 
 with sync_playwright() as pw:
+    # Phones get films instead of the wallpapers: every one plays, stops with the page, and nothing draws in WebGL.
+    if part in ('', 'phone'):
+        browser = pw.chromium.launch(channel='msedge', args=['--mute-audio'])
+        context = browser.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=3, is_mobile=True, has_touch=True)
+        page = context.new_page()
+        page.set_default_timeout(8000)
+        page.on('pageerror', lambda e: bad.append(('phone error', str(e))))
+        page.on('response', lambda r: bad.append((r.status, r.url)) if r.status >= 400 else None)
+        page.goto(URL)
+        shot = lambda name: out and page.screenshot(path=f'{out}/{name}.png')
+        wall = lambda js: page.locator('.walls iframe.on').element_handle().content_frame().evaluate(js)
+        themes = page.evaluate("fetch('data.json').then(r => r.json()).then(d => d.themes)")
+        film = lambda name: page.wait_for_function("n => document.querySelectorAll('.walls iframe').length === 1 && document.querySelector('.walls iframe.on')?.src.endsWith('theme=' + n)", arg=name, timeout=25000)
+        moves = "new Promise(r => { const v = document.querySelector('video'), t = v.currentTime; setTimeout(() => r(v.currentTime !== t && v.videoWidth === 720), 500) })"
+        film('LiveWeather')
+        assert page.evaluate('document.documentElement.scrollWidth') == 390
+        page.evaluate("document.querySelector('.desk').scrollIntoView({block: 'end'})")
+        for t in themes:
+            page.locator(f'.themes [aria-label="{t["name"]}"]').tap()
+            film(t['id'])
+            page.wait_for_timeout(500)
+            assert wall(moves), (t['id'], 'the film stands still')
+            assert not wall("document.querySelector('canvas')"), (t['id'], 'draws beside the film')
+            shot('phone-' + t['id'])
+        page.evaluate('scrollTo(0, 1e6)')
+        page.wait_for_timeout(700)
+        if page.evaluate("document.querySelector('.screen').getBoundingClientRect().bottom") <= 0: assert not wall(moves), 'plays out of sight'
+        browser.close()
+    if part == 'phone': raise SystemExit(bad and str(bad[:8]) or print('PHONE PASSED'))
+
     browser = pw.chromium.launch(channel='msedge', args=['--mute-audio'])
     page = browser.new_page(viewport={'width': 1440, 'height': 900})
     page.set_default_timeout(8000)

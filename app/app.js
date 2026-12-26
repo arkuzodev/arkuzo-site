@@ -22,7 +22,7 @@ const s = {
   profiles: [{name: 'Everyday', overlay: {...defaults}}, {name: 'Focus', overlay: {...defaults, showPc: false}},
     {name: 'Everything', overlay: {...defaults, showWeather: true, showGpu: true, showAgents: true, showMusic: true}}],
   paused: false, enabled: true, autoPause: true, startup: true, hidePinned: true, admin: false, channel: 'main', language: 'en',
-  quality: phone.matches ? 'balanced' : 'high', battery: 'same', rotation: {mode: 'off', favorites: false, shuffle: false, minutes: 60, dayTheme: '', nightTheme: '', dayAt: '07:00', nightAt: '19:00', problem: ''}
+  quality: 'high', battery: 'same', rotation: {mode: 'off', favorites: false, shuffle: false, minutes: 60, dayTheme: '', nightTheme: '', dayAt: '07:00', nightAt: '19:00', problem: ''}
 }
 // The demo is quiet until someone switches a sound on.
 const preset = {ElSilbon: {whistle: false}}
@@ -31,7 +31,20 @@ const optionsOf = t => s.options[t.id] ??= {...Object.fromEntries(t.options.map(
 const language = () => s.language === 'auto' ? (navigator.language.startsWith('de') ? 'de' : 'en') : s.language
 const library = () => themes.filter(t => s.installed.has(t.id) && !s.hidden.has(t.id))
 const LIMIT = {high: [0, 1, ''], balanced: [30, .75, 'Balanced'], low: [24, .5, 'Low']}
-const limited = (id, value) => id === 'fps' && LIMIT[s.quality][0] ? String(Math.min(parseInt(value) || 60, LIMIT[s.quality][0])) : value
+// Phones, tablets and computers that turn out too slow get films of the wallpapers (loop.html), the others the real thing.
+const drawnByProcessor = () => {
+  const g = document.createElement('canvas').getContext('webgl2', {failIfMajorPerformanceCaveat: true}), info = g?.getExtension('WEBGL_debug_renderer_info')
+  const chip = g && String(g.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : g.RENDERER))
+  g?.getExtension('WEBGL_lose_context')?.loseContext()
+  return !g || /swiftshader|llvmpipe|basic render/i.test(chip)
+}
+let films = phone.matches || matchMedia('(pointer: coarse)').matches || drawnByProcessor()
+// How much of the full picture size this device manages: pace() goes down when the page gets slow.
+const STEPS = [1, .7, .5, .35, .25]
+let step = 0
+const scale = () => LIMIT[s.quality][1] * STEPS[step]
+const fpsCap = () => Math.min(LIMIT[s.quality][0] || 999, step > 1 ? 30 : 999)
+const limited = (id, value) => id === 'fps' && fpsCap() < 999 ? String(Math.min(parseInt(value) || 60, fpsCap())) : value
 
 function profiles() {
   const now = JSON.stringify(Object.entries(s.overlay).filter(([k]) => !personal(k)).sort())
@@ -60,21 +73,22 @@ const tell = (w, m) => w?.frame.contentWindow?.arkuzoTell?.(m)
 const tellAll = m => { tell(current, m); if (next?.loaded) tell(next, m) }
 const overlay = () => ({...s.overlay, language: language(), profiles: profiles().map(({name, current}) => ({name, current}))})
 const sendOptions = w => tell(w, {type: 'options', data: Object.fromEntries(Object.entries(optionsOf(w.theme)).map(([k, value]) => [k, {value: limited(k, value)}]))})
-const running = () => seen && !document.hidden && !s.paused && s.enabled
+let resting = false
+const running = () => seen && !document.hidden && !s.paused && s.enabled && !resting
 
 function show(theme) {
   next?.frame.remove()
   clearTimeout(next?.late)
   next = null
   mark()
-  if (current?.theme === theme) return
-  const frame = Object.assign(document.createElement('iframe'), {src: theme.page, tabIndex: -1, title: ''}), w = next = {theme, frame, loaded: false}
+  if (current?.theme === theme && current.film === films) return
+  const frame = Object.assign(document.createElement('iframe'), {src: films ? 'loop.html?theme=' + theme.id : theme.page + '?arkuzoScale=' + scale(), tabIndex: -1, title: ''}), w = next = {theme, frame, film: films, loaded: false}
   frame.setAttribute('aria-hidden', 'true')
   frame.onload = () => {
     if (w !== next) return
     w.loaded = true
     sendOptions(w)
-    tell(w, {type: 'quality', scale: LIMIT[s.quality][1]})
+    tell(w, {type: 'quality', scale: scale()})
     tell(w, {type: 'overlay', data: overlay()})
     for (let i = 0; i < 50; i++) tell(w, {type: 'pc', data: pc(readings + i - 50)})
     ready(w)
@@ -150,6 +164,51 @@ function push() {
 const pushWorkshop = () => tellApp({type: 'workshopList', items: themes.filter(t => t.workshop).map(t => ({id: t.id, name: t.name, author: t.author, version: t.version,
   description: t.description, imageUrl: t.image, installed: s.installed.has(t.id), hasUpdate: false}))})
 
+// ---------- slow graphics ----------
+function sendQuality(w) {
+  tell(w, {type: 'quality', scale: scale()})
+  sendOptions(w)
+}
+const gap = async (frames, skip) => {
+  const at = []
+  while (at.length < frames + skip) at.push(await new Promise(requestAnimationFrame))
+  const gaps = at.slice(skip).map((t, i, a) => t - (a[i - 1] ?? t)).slice(1).sort((a, b) => a - b)
+  return gaps[gaps.length * .6 | 0]
+}
+const wait = ms => new Promise(r => setTimeout(r, ms))
+// The page is slow: is it the wallpaper? It rests for a moment, and if that helps it gets fewer pixels, and in the end a film takes its place.
+async function pace() {
+  for (let calm = 0; calm < 8 && !films;) {
+    await wait(calm ? 3000 : 700)
+    const w = current, busy = () => !running() || next || w !== current || w.frame.getAnimations().length
+    if (!w && next && !document.hidden && performance.now() > 10000) {
+      films = true
+      show(next.theme)
+    }
+    if (!w || busy()) { await wait(300); continue }
+    const busyGap = await gap(24, 2)
+    if (busy()) continue
+    if (busyGap < 21) { calm++; continue }
+    resting = true
+    sync()
+    const restGap = await gap(12, 5)
+    resting = false
+    sync()
+    if (busy()) continue
+    if (restGap > busyGap * .75) { calm++; continue }
+    calm = 0
+    if (step < STEPS.length - 1) {
+      step += busyGap > 45 && step < STEPS.length - 2 ? 2 : 1
+      document.documentElement.classList.add('light')
+      sendQuality(current)
+    } else if (busyGap > 40) {
+      films = true
+      show(current.theme)
+    } else calm++
+    await wait(900)
+  }
+}
+
 // ---------- example readings, music and sound ----------
 const wave = (i, a, b) => Math.sin(i / a) + .4 * Math.sin(i * b)
 const pc = i => ({
@@ -216,6 +275,7 @@ const actions = {
     const t = byId(m.theme || s.selected)
     optionsOf(t)[m.id] = m.value
     actions.previewOption(m)
+    if (films && !/^(timeOfDay|weatherMode)$/.test(m.id)) note('The wallpapers are films on this device. In the installed app this setting works.')
   },
   previewOption(m) { for (const w of [current, next]) if (w?.theme.id === (m.theme || s.selected)) tell(w, {type: 'option', id: m.id, value: limited(m.id, m.value)}); clearTimeout(look.later); look.later = setTimeout(look, 1500) },
   setOverlay(m) { s.overlay[m.id] = m.value; overlayChanged() },
@@ -226,7 +286,7 @@ const actions = {
   setLanguage(m) { s.language = m.value; tellAll({type: 'overlay', data: overlay()}); push() },
   setPerformance(m) {
     Object.assign(s, {quality: LIMIT[m.quality] ? m.quality : 'high', battery: m.batteryMode})
-    for (const w of [current, next]) if (w) { tell(w, {type: 'quality', scale: LIMIT[s.quality][1]}); sendOptions(w) }
+    for (const w of [current, next]) if (w) sendQuality(w)
     push()
   },
   setMonitorEnabled(m) { s.enabled = m.enabled; sync(); push() },
@@ -424,5 +484,11 @@ document.addEventListener('visibilitychange', sync)
 fit()
 show(byId(s.selected))
 // The window comes after the wallpaper, so the first picture is there quickly.
-const loadApp = () => { ui.src = 'ui/index.html' }
+// On a phone it waits until it is about to be seen.
+const loadApp = () => {
+  if (!phone.matches) return ui.src = 'ui/index.html'
+  const near = new IntersectionObserver(([e]) => { if (e.isIntersecting) { near.disconnect(); ui.src = 'ui/index.html' } }, {rootMargin: '25% 0px'})
+  near.observe(desk)
+}
 document.readyState === 'complete' ? loadApp() : addEventListener('load', loadApp)
+pace()

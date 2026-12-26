@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex">
+<meta charset="utf-8">
+<title>Recorded wallpaper</title>
+<script src="/app/shim.js?v=1.13.0-a40435"></script>
+<script src="/app/ui/desktop.js?v=1.13.0-a40435"></script>
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#000}img,video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}video::-webkit-media-controls-start-playback-button{display:none!important}</style>
+</head>
+<body>
+<img alt=""><video muted loop playsinline preload="auto"></video>
+<script>
+// A film of a wallpaper (record-loops.py) in place of the wallpaper itself, for phones and slow computers.
+(function () {
+  var id = new URLSearchParams(location.search).get('theme').replace(/\W/g, ''), img = document.querySelector('img'), video = document.querySelector('video');
+  var light = '', shown = '', paused = false, LIGHT = { 'Golden Sunset': 'evening', 'Starry Night': 'night', 'Clear Day': 'midday' }, chosen = {};
+  function play() { if (!paused) { var p = video.play(); if (p) p.catch(function () {}); } }     // a phone that saves power shows the picture
+  function update() {
+    var h = new Date().getHours();
+    light = id !== 'LiveWeather' ? '' : '-' + (LIGHT[chosen.weatherMode] || (/^(Morning|Midday|Evening|Night)$/.test(chosen.timeOfDay) ? chosen.timeOfDay.toLowerCase()
+      : h < 7 || h > 19 ? 'night' : h < 11 ? 'morning' : h < 17 ? 'midday' : 'evening'));
+    var next = '/app/loops/' + id + light + (innerWidth > innerHeight ? '-wide' : '-tall');
+    if (next === shown) return;
+    shown = next;
+    img.src = next + '.jpg';
+    video.src = next + '.mp4';
+    play();
+  }
+  arkuzo.picture = function (done) { done(img.complete && img.naturalWidth ? img.src : null); };
+  var options = new octos.UserOptions();
+  function option(o) { chosen[o.id] = o.value; update(); }
+  options.on('load', option);
+  options.on('change', option);
+  arkuzo.onPause(function (v) { paused = v; if (v) video.pause(); else play(); });
+  addEventListener('resize', update);
+  setInterval(update, 60000);
+  update();
+})();
+</script>
+</body>
+</html>
