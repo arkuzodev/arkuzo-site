@@ -14,7 +14,8 @@ class Server(http.server.ThreadingHTTPServer):
 
 
 SECONDS, FADE, FPS = 10, 1, 30
-SIZES = {'tall': (360, 780, 2), 'wide': (1280, 720, 1)}
+SIZES = {'tall': (360, 780, 2), 'wide': (1280, 720, 1), 'home': (1920, 1080, 1)}
+HOME = dict(LiveWeather='Evening', ForlornHope='', StormWatch='', Glasshouse='', DeadAir='', EmberTide='')      # shown on the start page, in full HD
 HOUR = dict(Glasshouse=14, AlpineLake=14, SlotCanyon=12, LastTrain=17)      # the others are at their best at night
 # The clocks and timers belong to the film once film() was called, so every picture is drawn at its own time.
 CLOCK = """(() => {
@@ -46,7 +47,7 @@ BEAT = source[source.index('function beat(t)'):source.index('const SONGS')]
 def film(job):
     theme, shape, light, port = job
     w, h, k = SIZES[shape]
-    name = f"app/loops/{theme['id']}{'-' + light.lower() if light else ''}-{shape}"
+    name = f"assets/home/{theme['id']}" if shape == 'home' else f"app/loops/{theme['id']}{'-' + light.lower() if light else ''}-{shape}"
     with sync_playwright() as pw:
         browser = pw.chromium.launch(channel='msedge', args=['--mute-audio'])
         page = browser.new_page(viewport=dict(width=w, height=h), device_scale_factor=k)
@@ -72,7 +73,7 @@ def film(job):
         n, f = (SECONDS + FADE) * FPS, FADE
         mix = f"[0]split[a][b];[a]trim=0:{f},setpts=PTS-STARTPTS[head];[b]trim={f},setpts=PTS-STARTPTS[rest];[rest][head]xfade=duration={f}:offset={SECONDS - f},format=yuv420p"
         ff = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'image2pipe', '-framerate', str(FPS), '-c:v', 'mjpeg', '-i', '-', '-filter_complex', mix, '-c:v', 'libx264', '-preset', 'slow',
-                               '-crf', '21', '-maxrate', '2600k', '-bufsize', '5200k', '-movflags', '+faststart', '-an', name + '.mp4'], stdin=subprocess.PIPE)
+                               '-crf', '21', '-maxrate', '6000k' if shape == 'home' else '2600k', '-bufsize', '12000k' if shape == 'home' else '5200k', '-color_primaries', 'bt709', '-color_trc', 'iec61966-2-1', '-movflags', '+faststart', '-an', name + '.mp4'], stdin=subprocess.PIPE)
         for i in range(n):
             page.evaluate('go(2, tick)')
             ff.stdin.write(base64.b64decode(cdp.send('Page.captureScreenshot', dict(format='jpeg', quality=94, clip=dict(x=0, y=0, width=w, height=h, scale=k)))['data']))
@@ -81,7 +82,8 @@ def film(job):
         browser.close()
     size = subprocess.check_output(['ffprobe', '-v', 'error', '-show_entries', 'stream=width,height', '-of', 'csv=p=0', name + '.mp4'], text=True).strip()
     assert size == f'{w * k},{h * k}', (name, size)
-    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', name + '.mp4', '-frames:v', '1', '-q:v', '5', name + '.jpg'])
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', name + '.mp4', '-frames:v', '1', '-q:v', '3' if shape == 'home' else '5', name + '.jpg'])
+    if shape == 'home': subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', name + '.jpg', '-vf', 'scale=320:-1:flags=lanczos', '-q:v', '3', name + '-small.jpg'])
     print(name, round(Path(name + '.mp4').stat().st_size / 1e6, 1), 'MB', flush=True)
 
 
@@ -89,7 +91,8 @@ if __name__ == '__main__':
     server = Server(('127.0.0.1', 0), functools.partial(Quiet, directory='.'))
     threading.Thread(target=server.serve_forever, daemon=True).start()
     Path('app/loops').mkdir(exist_ok=True)
+    Path('assets/home').mkdir(exist_ok=True)
     themes = json.loads(Path('app/data.json').read_text(encoding='utf-8'))['themes']
     jobs = [(t, shape, light, server.server_port) for t in themes for light in (['Morning', 'Midday', 'Evening', 'Night'] if t['id'] == 'LiveWeather' else [''])
-            for shape in SIZES if (sys.argv[1] if len(sys.argv) > 1 else '') in f"{t['id']}-{light}-{shape}"]
+            for shape in SIZES if (sys.argv[1] if len(sys.argv) > 1 else '') in f"{t['id']}-{light}-{shape}" and (shape != 'home' or HOME.get(t['id']) == light)]
     with ThreadPoolExecutor(4) as pool: list(pool.map(film, jobs))

@@ -3,34 +3,80 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <title>arkuzo</title>
-  <meta name="description" content="arkuzo. Join the community on Discord.">
+  <title>arkuzo: live wallpapers and Memory Saver for Windows</title>
+  <meta name="description" content="Two free Windows apps by arkuzo: live wallpapers for your desktop, and Memory Saver for people who run many Roblox clients at once.">
   <link rel="canonical" href="https://arkuzo.lol/">
-  <meta name="theme-color" content="#000000">
+  <meta name="theme-color" content="#010309">
   <meta name="color-scheme" content="dark">
 
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://arkuzo.lol/">
   <meta property="og:title" content="arkuzo">
-  <meta property="og:description" content="Join the arkuzo community on Discord.">
-  <meta property="og:image" content="https://arkuzo.lol/assets/icon-512.png">
-  <meta name="twitter:card" content="summary">
-  <meta name="twitter:title" content="arkuzo">
-  <meta name="twitter:description" content="Join the arkuzo community on Discord.">
-  <meta name="twitter:image" content="https://arkuzo.lol/assets/icon-512.png">
+  <meta property="og:description" content="Live wallpapers and Memory Saver, two free apps for Windows.">
+  <meta property="og:image" content="https://arkuzo.lol/assets/share.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
 
   <link rel="icon" href="assets/icon-512.png" type="image/png">
   <link rel="apple-touch-icon" href="assets/icon-512.png">
 
-  <link rel="stylesheet" href="event.css">
+  <link rel="stylesheet" href="event.css?v=2">
 </head>
 <body>
-<canvas aria-hidden="true"></canvas>
-<header><a class="brand" href="./index.html" aria-label="arkuzo home"><img src="assets/mark.png" alt="">arkuzo.lol</a>
+<header><a class="brand" href="./" aria-label="arkuzo home"><img src="assets/mark.png" alt="">arkuzo.lol</a>
 <nav><a href="https://github.com/arkuzodev" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .7A11.5 11.5 0 0 0 8.36 23.1c.57.1.78-.25.78-.55v-2.14c-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.04-.7.08-.7.08-.7 1.15.09 1.76 1.19 1.76 1.19 1.02 1.75 2.69 1.24 3.35.95.1-.74.4-1.24.73-1.53-2.55-.29-5.24-1.28-5.24-5.68 0-1.25.45-2.28 1.19-3.08-.12-.29-.52-1.46.11-3.04 0 0 .97-.31 3.16 1.18a11 11 0 0 1 5.76 0c2.2-1.49 3.16-1.18 3.16-1.18.63 1.58.23 2.75.11 3.04a4.45 4.45 0 0 1 1.19 3.08c0 4.41-2.7 5.38-5.26 5.67.41.36.78 1.06.78 2.14v3.14c0 .3.21.66.79.55A11.5 11.5 0 0 0 12 .7Z"/></svg>GitHub</a>
-<a class="invite" href="https://discord.gg/arkuzo" rel="noreferrer"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M20.32 4.37A19.8 19.8 0 0 0 15.39 2.85a.07.07 0 0 0-.08.04c-.21.38-.45.87-.61 1.25a18.27 18.27 0 0 0-5.49 0 12.6 12.6 0 0 0-.62-1.25.08.08 0 0 0-.08-.04 19.74 19.74 0 0 0-4.93 1.52.07.07 0 0 0-.03.03C.53 9.05-.32 13.58.1 18.06a.08.08 0 0 0 .03.06 19.9 19.9 0 0 0 5.99 3.03.08.08 0 0 0 .08-.03c.46-.63.87-1.3 1.23-1.99a.08.08 0 0 0-.04-.11 13.1 13.1 0 0 1-1.87-.89.08.08 0 0 1-.01-.13c.13-.09.25-.19.37-.29a.07.07 0 0 1 .08-.01c3.93 1.79 8.18 1.79 12.06 0a.07.07 0 0 1 .08.01c.12.1.24.2.37.29a.08.08 0 0 1-.01.13c-.6.35-1.22.65-1.87.89a.08.08 0 0 0-.04.11c.36.7.78 1.36 1.23 1.99a.08.08 0 0 0 .08.03 19.84 19.84 0 0 0 6-3.03.08.08 0 0 0 .03-.06c.5-5.18-.84-9.67-3.55-13.66a.06.06 0 0 0-.03-.03ZM8.02 15.33c-1.18 0-2.16-1.09-2.16-2.42 0-1.33.96-2.42 2.16-2.42 1.21 0 2.18 1.1 2.16 2.42 0 1.33-.96 2.42-2.16 2.42Zm7.97 0c-1.18 0-2.15-1.09-2.15-2.42 0-1.33.95-2.42 2.15-2.42 1.21 0 2.18 1.1 2.16 2.42 0 1.33-.95 2.42-2.16 2.42Z"/></svg> Discord</a></nav></header>
-<main><h1>arkuzo</h1>
-<a class="discord" href="https://discord.gg/arkuzo" data-fallback="https://discord.gg/bHqzZYeQjC" rel="noreferrer"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M20.32 4.37A19.8 19.8 0 0 0 15.39 2.85a.07.07 0 0 0-.08.04c-.21.38-.45.87-.61 1.25a18.27 18.27 0 0 0-5.49 0 12.6 12.6 0 0 0-.62-1.25.08.08 0 0 0-.08-.04 19.74 19.74 0 0 0-4.93 1.52.07.07 0 0 0-.03.03C.53 9.05-.32 13.58.1 18.06a.08.08 0 0 0 .03.06 19.9 19.9 0 0 0 5.99 3.03.08.08 0 0 0 .08-.03c.46-.63.87-1.3 1.23-1.99a.08.08 0 0 0-.04-.11 13.1 13.1 0 0 1-1.87-.89.08.08 0 0 1-.01-.13c.13-.09.25-.19.37-.29a.07.07 0 0 1 .08-.01c3.93 1.79 8.18 1.79 12.06 0a.07.07 0 0 1 .08.01c.12.1.24.2.37.29a.08.08 0 0 1-.01.13c-.6.35-1.22.65-1.87.89a.08.08 0 0 0-.04.11c.36.7.78 1.36 1.23 1.99a.08.08 0 0 0 .08.03 19.84 19.84 0 0 0 6-3.03.08.08 0 0 0 .03-.06c.5-5.18-.84-9.67-3.55-13.66a.06.06 0 0 0-.03-.03ZM8.02 15.33c-1.18 0-2.16-1.09-2.16-2.42 0-1.33.96-2.42 2.16-2.42 1.21 0 2.18 1.1 2.16 2.42 0 1.33-.96 2.42-2.16 2.42Zm7.97 0c-1.18 0-2.15-1.09-2.15-2.42 0-1.33.95-2.42 2.15-2.42 1.21 0 2.18 1.1 2.16 2.42 0 1.33-.95 2.42-2.16 2.42Z"/></svg> Join the Discord <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13" stroke="currentColor" fill="none" stroke-width="2.4"/></svg></a></main>
-<footer><span>© 2026 arkuzo</span><nav><a href="impressum.html">Impressum</a><a href="privacy.html">Privacy</a></nav></footer>
-<script src="event.js"></script>
+<a href="https://discord.gg/arkuzo" rel="noreferrer"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M20.32 4.37A19.8 19.8 0 0 0 15.39 2.85a.07.07 0 0 0-.08.04c-.21.38-.45.87-.61 1.25a18.27 18.27 0 0 0-5.49 0 12.6 12.6 0 0 0-.62-1.25.08.08 0 0 0-.08-.04 19.74 19.74 0 0 0-4.93 1.52.07.07 0 0 0-.03.03C.53 9.05-.32 13.58.1 18.06a.08.08 0 0 0 .03.06 19.9 19.9 0 0 0 5.99 3.03.08.08 0 0 0 .08-.03c.46-.63.87-1.3 1.23-1.99a.08.08 0 0 0-.04-.11 13.1 13.1 0 0 1-1.87-.89.08.08 0 0 1-.01-.13c.13-.09.25-.19.37-.29a.07.07 0 0 1 .08-.01c3.93 1.79 8.18 1.79 12.06 0a.07.07 0 0 1 .08.01c.12.1.24.2.37.29a.08.08 0 0 1-.01.13c-.6.35-1.22.65-1.87.89a.08.08 0 0 0-.04.11c.36.7.78 1.36 1.23 1.99a.08.08 0 0 0 .08.03 19.84 19.84 0 0 0 6-3.03.08.08 0 0 0 .03-.06c.5-5.18-.84-9.67-3.55-13.66a.06.06 0 0 0-.03-.03ZM8.02 15.33c-1.18 0-2.16-1.09-2.16-2.42 0-1.33.96-2.42 2.16-2.42 1.21 0 2.18 1.1 2.16 2.42 0 1.33-.96 2.42-2.16 2.42Zm7.97 0c-1.18 0-2.15-1.09-2.15-2.42 0-1.33.95-2.42 2.15-2.42 1.21 0 2.18 1.1 2.16 2.42 0 1.33-.95 2.42-2.16 2.42Z"/></svg> Discord</a></nav></header>
+<main>
+<section class="hero">
+  <canvas aria-hidden="true"></canvas>
+  <div class="title"><h1>arkuzo</h1>
+  <a class="discord" href="https://discord.gg/arkuzo" data-fallback="https://discord.gg/bHqzZYeQjC" rel="noreferrer"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M20.32 4.37A19.8 19.8 0 0 0 15.39 2.85a.07.07 0 0 0-.08.04c-.21.38-.45.87-.61 1.25a18.27 18.27 0 0 0-5.49 0 12.6 12.6 0 0 0-.62-1.25.08.08 0 0 0-.08-.04 19.74 19.74 0 0 0-4.93 1.52.07.07 0 0 0-.03.03C.53 9.05-.32 13.58.1 18.06a.08.08 0 0 0 .03.06 19.9 19.9 0 0 0 5.99 3.03.08.08 0 0 0 .08-.03c.46-.63.87-1.3 1.23-1.99a.08.08 0 0 0-.04-.11 13.1 13.1 0 0 1-1.87-.89.08.08 0 0 1-.01-.13c.13-.09.25-.19.37-.29a.07.07 0 0 1 .08-.01c3.93 1.79 8.18 1.79 12.06 0a.07.07 0 0 1 .08.01c.12.1.24.2.37.29a.08.08 0 0 1-.01.13c-.6.35-1.22.65-1.87.89a.08.08 0 0 0-.04.11c.36.7.78 1.36 1.23 1.99a.08.08 0 0 0 .08.03 19.84 19.84 0 0 0 6-3.03.08.08 0 0 0 .03-.06c.5-5.18-.84-9.67-3.55-13.66a.06.06 0 0 0-.03-.03ZM8.02 15.33c-1.18 0-2.16-1.09-2.16-2.42 0-1.33.96-2.42 2.16-2.42 1.21 0 2.18 1.1 2.16 2.42 0 1.33-.96 2.42-2.16 2.42Zm7.97 0c-1.18 0-2.15-1.09-2.15-2.42 0-1.33.95-2.42 2.15-2.42 1.21 0 2.18 1.1 2.16 2.42 0 1.33-.95 2.42-2.16 2.42Z"/></svg> Join the Discord <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13" stroke="currentColor" fill="none" stroke-width="2.4"/></svg></a></div>
+  <nav class="projects" aria-label="Projects">
+    <a href="#wallpapers"><img src="assets/home/LiveWeather-small.jpg" alt="" width="320" height="180"><span><b>Wallpapers</b>Live scenes for your desktop</span></a>
+    <a href="#memory-saver"><img src="assets/home/saver-small.webp" alt="" width="320" height="180"><span><b>Memory Saver</b>Keeps a Roblox farm running</span></a>
+  </nav>
+</section>
+
+<section class="walls" id="wallpapers">
+  <div class="film" aria-hidden="true"><picture><source media="(max-aspect-ratio:1/1)" srcset="app/loops/LiveWeather-evening-tall.jpg"><img src="assets/home/LiveWeather.jpg" alt="" loading="lazy"></picture></div>
+  <div class="copy">
+    <div>
+      <h2>Live wallpapers for Windows</h2>
+      <p>Moving scenes, desktop widgets and your own videos behind your icons. When a game covers the desktop, Arkuzo stops drawing.</p>
+      <div class="go"><a class="main" href="app/">Try it in your browser</a><a href="https://github.com/arkuzodev/arkuzo-wallpaper-app/releases/latest/download/Arkuzo.exe"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m-5-4.5 5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Download</a><a class="plain" href="https://github.com/arkuzodev/arkuzo-wallpaper-app" target="_blank" rel="noopener noreferrer">Source</a></div>
+    </div>
+    <div class="pick">
+      <p aria-live="polite">Live Weather</p>
+      <div role="group" aria-label="Show another wallpaper">
+        <button type="button" data-film="LiveWeather" data-tall="LiveWeather-evening" aria-pressed="true" aria-label="Live Weather"><img src="assets/home/LiveWeather-small.jpg" alt="" width="320" height="180" loading="lazy"></button>
+        <button type="button" data-film="ForlornHope" data-tall="ForlornHope" aria-pressed="false" aria-label="Forlorn Hope"><img src="assets/home/ForlornHope-small.jpg" alt="" width="320" height="180" loading="lazy"></button>
+        <button type="button" data-film="StormWatch" data-tall="StormWatch" aria-pressed="false" aria-label="Storm Watch"><img src="assets/home/StormWatch-small.jpg" alt="" width="320" height="180" loading="lazy"></button>
+        <button type="button" data-film="Glasshouse" data-tall="Glasshouse" aria-pressed="false" aria-label="Glasshouse"><img src="assets/home/Glasshouse-small.jpg" alt="" width="320" height="180" loading="lazy"></button>
+        <button type="button" data-film="DeadAir" data-tall="DeadAir" aria-pressed="false" aria-label="Dead Air"><img src="assets/home/DeadAir-small.jpg" alt="" width="320" height="180" loading="lazy"></button>
+        <button type="button" data-film="EmberTide" data-tall="EmberTide" aria-pressed="false" aria-label="Ember Tide"><img src="assets/home/EmberTide-small.jpg" alt="" width="320" height="180" loading="lazy"></button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="saver" id="memory-saver">
+  <div class="copy">
+    <h2>Memory Saver</h2>
+    <p>For people who run many Roblox clients at once. It trims their memory, notices freezes and kicks, and brings each account back into the game by itself.</p>
+    <div class="go"><a class="main" href="https://github.com/arkuzodev/arkuzo-memory-saver/releases/latest/download/ArkuzoMemorySaver.exe"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m-5-4.5 5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Download</a><a class="plain" href="https://github.com/arkuzodev/arkuzo-memory-saver" target="_blank" rel="noopener noreferrer">Source and guide</a></div>
+    <p class="note">For 64-bit Windows. The dashboard needs Python 3.</p>
+  </div>
+  <picture class="shot"><source media="(max-width:760px)" srcset="assets/home/saver-narrow.webp" width="2220" height="2340"><img src="assets/home/saver-wide.webp" width="2880" height="1800" loading="lazy" alt="The Memory Saver dashboard with ten example clients in game, their memory use and the recent activity"></picture>
+  <dl>
+    <div><dt>Trims with care</dt><dd>Aims for about 600 MB of RAM per client and leaves loading or frozen ones alone.</dd></div>
+    <div><dt>Recovers one by one</dt><dd>A frozen or kicked client is closed and started again. It counts once it is back in the game.</dd></div>
+    <div><dt>Manages your accounts</dt><dd>Start the whole farm from the dashboard. <span class="keep">Signed-out</span> accounts are set aside and never hold up the rest.</dd></div>
+    <div><dt>Looks after itself</dt><dd>Autopilot restarts it after a crash, and updates are checked before they are installed.</dd></div>
+  </dl>
+</section>
+</main>
+<footer><span>&copy; 2026 arkuzo</span><nav><a href="https://github.com/arkuzodev" target="_blank" rel="noopener noreferrer">GitHub</a><a href="https://discord.gg/arkuzo" rel="noreferrer">Discord</a><a href="impressum.html">Impressum</a><a href="privacy.html">Privacy</a></nav></footer>
+<script src="event.js?v=2"></script>
+<script src="home.js?v=2"></script>
 </body></html>

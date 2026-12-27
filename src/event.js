@@ -15,24 +15,24 @@ link.onpointermove=e=>{
 }
 link.onpointerenter=()=>{gsap.to(state,{hot:1,duration:.45})}
 link.onpointerleave=()=>{gsap.to(link,{x:0,y:0,duration:.5,overwrite:true});gsap.to(state,{hot:0,duration:.55})}
-link.onclick=document.querySelector(".invite").onclick=async e=>{
+document.querySelectorAll('a[href="https://discord.gg/arkuzo"]').forEach(a=>a.onclick=async e=>{
  if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||e.button)return
  e.preventDefault();if(exiting)return;exiting=true
  // Keep the horizon and emblem intact while Discord resolves the invite.
  const motion=!reduced.matches
  const settle=motion ? gsap.to(state,{fly:1,duration:.58,ease:'power2.inOut'}) : Promise.resolve()
- if(motion)gsap.to('header,main,footer',{opacity:0,duration:.24,overwrite:'auto'})
+ if(motion)gsap.to('header,.title,.projects',{opacity:0,duration:.24,overwrite:'auto'})
  const invite=fetch('https://discord.com/api/v10/invites/arkuzo',{credentials:'omit',referrerPolicy:'no-referrer'}).then(r=>r.status===404?link.dataset.fallback:link.href).catch(()=>link.href)
  const destination=Promise.race([invite,new Promise(resolve=>setTimeout(()=>resolve(link.href),1650))])
  const [url]=await Promise.all([destination,settle])
  location.assign(url)
-}
+})
 window.onpageshow=e=>{
  if(!e.persisted||!exiting)return
  exiting=false
  gsap.killTweensOf(state)
  Object.assign(state,{fly:0,zoom:1,assembly:0,hot:0})
- gsap.set('header,main,footer',{opacity:1})
+ gsap.set('header,.title,.projects',{opacity:1})
  gsap.set(link,{x:0,y:0})
 }
 canvas.addEventListener("webglcontextlost",()=>canvas.style.opacity=0);canvas.addEventListener("webglcontextrestored",()=>canvas.style.opacity=1)
@@ -232,7 +232,8 @@ function sizeEnvironment(){
  backdrop.setSize(Math.round(w*ratio),Math.round(h*ratio))
 }
 function resize(){
- w=innerWidth;h=innerHeight;mobile=w<=h
+ // The hero's own size: an address bar that slides away while scrolling must not redraw it
+ w=canvas.clientWidth;h=canvas.clientHeight;mobile=w<=h
  renderer.setPixelRatio(Math.min(devicePixelRatio,2,Math.sqrt(2600000/(w*h))))
  renderer.setSize(w,h,false);camera.left=-w/h;camera.right=w/h;camera.updateProjectionMatrix()
  u.aspect.value=w/h;sizeEnvironment()
@@ -241,7 +242,7 @@ resize();window.addEventListener('resize',resize)
 if(!reduced.matches){
  gsap.from(state,{zoom:4.2,duration:1.75,ease:'power3.out'})
  gsap.from(state,{assembly:1,duration:1.98,ease:'power3.out'})
- gsap.from('h1,.discord,header,footer',{opacity:0,y:18,stagger:.09,duration:.72,delay:.47,ease:'power2.out'})
+ gsap.from('h1,.discord,header,.projects a',{opacity:0,y:18,stagger:.09,duration:.72,delay:.47,ease:'power2.out'})
 }
 function frame(now){
  const dt=Math.max(0,Math.min(.06,(now-prev)/1000));prev=now
@@ -286,13 +287,14 @@ function frame(now){
   }
  }
 }
-let draw=true
+let draw=true,seen=true
+new IntersectionObserver(([e])=>{seen=e.isIntersecting;windowStart=frames=0;draw=true},{rootMargin:'-2px'}).observe(canvas)
 document.addEventListener('visibilitychange',()=>{windowStart=frames=0;draw=true})
 window.addEventListener('resize',()=>draw=true)
 canvas.addEventListener('webglcontextrestored',()=>draw=true)
 gsap.ticker.add(()=>{
  const now=performance.now()
- if(document.hidden||(!draw&&(reduced.matches||now-lastDraw<13)))return
+ if(document.hidden||!seen||(!draw&&(reduced.matches||now-lastDraw<13)))return
  frame(now);lastDraw=now;draw=false
 })
 
