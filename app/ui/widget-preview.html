@@ -40,7 +40,7 @@
   addEventListener('message', function (e) {
     if (e.source !== parent || !e.data || !show) return;
     if (e.data.type === 'widgetContent') live = e.data;
-    else show(cfg = e.data.data);
+    else show(cfg = Object.assign({}, e.data.data, { musicAlways: true }));
     if (!cfg) return;
     if (!live.pc && !example) for (var i = 0; i < 50; i++) readings(pc(i));
     example = true;
@@ -53,10 +53,10 @@
   addEventListener('load', function () { parent.postMessage({ type: 'widgetPreviewReady' }, '*'); });
 })();
 </script>
-<script src="ambient.js?v=1.13.3-0a54d3" defer></script>
-<script src="music.js?v=1.13.3-0a54d3" defer></script>
-<script src="clock-faces.js?v=1.13.3-0a54d3" defer></script>
-<script src="overlay.js?v=1.13.3-0a54d3" defer></script>
+<script src="ambient.js?v=1.13.4-ad6158" defer></script>
+<script src="music.js?v=1.13.4-ad6158" defer></script>
+<script src="clock-faces.js?v=1.13.4-ad6158" defer></script>
+<script src="overlay.js?v=1.13.4-ad6158" defer></script>
 </head>
 <body></body>
 </html>

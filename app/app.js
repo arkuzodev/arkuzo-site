@@ -71,7 +71,8 @@ let pointer = {x: innerWidth / 2, y: innerHeight / 2}
 const tellApp = m => ui.contentWindow?.arkuzoTell?.(m)
 const tell = (w, m) => w?.frame.contentWindow?.arkuzoTell?.(m)
 const tellAll = m => { tell(current, m); if (next?.loaded) tell(next, m) }
-const overlay = () => ({...s.overlay, language: language(), profiles: profiles().map(({name, current}) => ({name, current}))})
+// The player stays when a visitor pauses it: there is no music app here to start it again.
+const overlay = () => ({...s.overlay, musicAlways: true, language: language(), profiles: profiles().map(({name, current}) => ({name, current}))})
 const sendOptions = w => tell(w, {type: 'options', data: Object.fromEntries(Object.entries(optionsOf(w.theme)).map(([k, value]) => [k, {value: limited(k, value)}]))})
 let resting = false
 const running = () => seen && !document.hidden && !s.paused && s.enabled && !resting

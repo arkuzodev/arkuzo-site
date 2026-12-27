@@ -52,6 +52,10 @@ def film(job):
         page = browser.new_page(viewport=dict(width=w, height=h), device_scale_factor=k)
         page.on('pageerror', lambda e: print(name, 'ERROR', e))
         page.add_init_script(CLOCK.replace('HOUR', str(HOUR.get(theme['id'], 21))))
+        if theme['id'] == 'DeadAir':      # ten minutes long: the film shows the part where he is near
+            js, first = Path('app/themes/workshop/DeadAir/scene.js').read_text(encoding='utf-8'), 'begin(); time += 30;'
+            assert js.count(first) == 1, 'Dead Air starts differently now'
+            page.route('**/DeadAir/scene.js*', lambda r: r.fulfill(body=js.replace(first, 'begin(440); time += 30;'), content_type='text/javascript'))
         page.goto(f"http://127.0.0.1:{port}{theme['page']}")
         options = {o['id']: dict(value=o['value']) for o in theme['options']}
         options['fps'] = dict(value=60)
