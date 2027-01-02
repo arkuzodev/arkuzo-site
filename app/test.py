@@ -81,6 +81,9 @@ with sync_playwright() as pw:
         frame = wall("new Promise(r => arkuzo.picture(r))")
         assert len(frame) > 6000, (t['id'], 'shows nothing', len(frame))
         shot('theme-' + t['id'])
+    if part == 'window':      # the Workshop page below needs a theme that can be uninstalled
+        page.locator('.themes [aria-label="Red Field"]').click()
+        ready('RedField')
     assert part == 'window' or app.locator('.wp-card').count() == len(themes)
     if part == 'themes': raise SystemExit(bad and str(bad[:8]) or print('THEMES PASSED'))
 

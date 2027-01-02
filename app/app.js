@@ -1,5 +1,7 @@
 // The page plays the Windows program: it answers the real settings window and runs the real wallpapers (see shim.js).
-const $ = s => document.querySelector(s), copy = structuredClone
+import {MARK} from '../glass.js?v=1'
+
+const $ = (s, e = document) => e.querySelector(s), copy = structuredClone
 const calm = matchMedia('(prefers-reduced-motion: reduce)'), phone = matchMedia('(max-width: 760px)')
 const screenEl = $('.screen'), walls = $('.walls'), desk = $('.desk'), win = $('.win'), ui = $('.win iframe'), dock = $('.dock'), noteEl = $('.note')
 const {version, themes} = await (await fetch('data.json')).json()
@@ -27,6 +29,11 @@ const s = {
 // The demo is quiet until someone switches a sound on.
 const preset = {ElSilbon: {whistle: false}}
 const byId = id => themes.find(t => t.id === id)
+// The start page sends people here with a wallpaper in the address: ?theme=RedField
+const asked = new URLSearchParams(location.search).get('theme')
+if (byId(asked)) { s.selected = asked; s.installed.add(asked) }
+const filmOf = id => `loops/${id === 'LiveWeather' ? id + '-' + document.documentElement.dataset.sky : id}-${matchMedia('(max-aspect-ratio: 1/1)').matches ? 'tall' : 'wide'}`
+$('.stage').style.backgroundImage = `url(${filmOf(s.selected)}.jpg)`      // a still, until the real one draws
 const optionsOf = t => s.options[t.id] ??= {...Object.fromEntries(t.options.map(o => [o.id, o.value])), ...preset[t.id]}
 const language = () => s.language === 'auto' ? (navigator.language.startsWith('de') ? 'de' : 'en') : s.language
 const library = () => themes.filter(t => s.installed.has(t.id) && !s.hidden.has(t.id))
@@ -81,7 +88,7 @@ function show(theme) {
   next?.frame.remove()
   clearTimeout(next?.late)
   next = null
-  mark()
+  markDock()
   if (current?.theme === theme && current.film === films) return
   const frame = Object.assign(document.createElement('iframe'), {src: films ? 'loop.html?theme=' + theme.id : theme.page + '?arkuzoScale=' + scale(), tabIndex: -1, title: ''}), w = next = {theme, frame, film: films, loaded: false}
   frame.setAttribute('aria-hidden', 'true')
@@ -96,8 +103,10 @@ function show(theme) {
   }
   walls.append(frame)
   w.late = setTimeout(reveal, 15000, w)
-  mark()
+  markDock()
 }
+// The next wallpaper opens through the arkuzo mark. It grows from its widest place, so in the end that place alone covers the screen.
+const mark = (x, y, k) => `path(evenodd, "${MARK.map(l => 'M' + l.map(p => `${(x + (p[0] + .12) * k).toFixed(1)} ${(y - (p[1] - .87) * k).toFixed(1)}`).join('L') + 'Z').join('')}")`
 // A theme shows up once it has really drawn something.
 function ready(w) {
   if (w !== next) return
@@ -130,12 +139,12 @@ function reveal(w) {
   w.frame.classList.add('on')
   setTimeout(inkNow, old ? 350 : 0)
   const motion = calm.matches ? w.frame.animate({opacity: [0, 1]}, 200)
-    : old ? w.frame.animate({clipPath: [`circle(0 at ${x}px ${y}px)`, `circle(${r}px at ${x}px ${y}px)`]}, {duration: 1100, easing: 'cubic-bezier(.65, 0, .2, 1)'})
+    : old ? w.frame.animate({clipPath: [mark(x, y, 1), mark(x, y, r / .25)]}, {duration: 1250, easing: 'cubic-bezier(.7, 0, .6, 1)'})
     : w.frame.animate({opacity: [0, 1]}, {duration: 1400, easing: 'ease-out'})
   tell(old, {type: 'pause', paused: true})
   motion.finished.finally(() => old?.frame.remove())
   tell(w, {type: 'requestBounds'})
-  mark()
+  markDock()
   sync()
 }
 function sync() {
@@ -438,6 +447,65 @@ function mouse(e, phase) {
 }
 for (const phase of ['move', 'down', 'up']) screenEl.addEventListener('pointer' + phase, e => mouse(e, phase))
 
+// ---------- below the desktop ----------
+// A game slides over the wallpaper, and the film behind it really stops
+const rest = $('.rest'), film = $('.rest video'), count = $('.count b')
+let close = false
+const cover = () => {
+  const r = rest.getBoundingClientRect(), p = calm.matches ? 1 : Math.max(0, Math.min(1, (-r.top / (r.height - innerHeight) - .22) / .5)), covered = p === 1
+  rest.style.setProperty('--p', p)
+  rest.classList.toggle('covered', covered)
+  count.textContent = covered ? 0 : 30
+  if (close && !covered && !document.hidden && r.top < innerHeight && r.bottom > 0) film.play().catch(() => {}); else film.pause()
+}
+new IntersectionObserver(([e]) => {
+  close = e.isIntersecting
+  if (close && !film.src) {
+    Object.assign(film, {poster: filmOf(s.selected) + '.jpg', src: filmOf(s.selected) + '.mp4'})
+    $('.game img').loading = 'eager'
+  }
+  cover()
+  ;(close ? addEventListener : removeEventListener)('scroll', cover, {passive: true})
+}, {rootMargin: '50%'}).observe(rest)
+
+// Every name is cut out of its own wallpaper. A long and a short one share a line, and the letters get as wide as the line needs.
+const names = $('.names'), byLength = [...themes].sort((a, b) => b.name.length - a.name.length), nameRows = []
+$('h2', names).textContent = `${themes.length} wallpapers. Put one on the desktop above.`
+while (byLength.length) {
+  const row = document.createElement('p')
+  for (const t of [byLength.shift(), byLength.pop()]) if (t) row.append(Object.assign(document.createElement('button'), {type: 'button', textContent: t.name, onclick() {
+    openWindow(false)
+    pointer = {x: innerWidth / 2, y: innerHeight / 2}
+    pick(t.id)
+    desk.scrollIntoView({behavior: calm.matches ? 'auto' : 'smooth', block: 'end'})
+  }}))
+  nameRows.push(row)
+}
+nameRows.sort((a, b) => a.textContent < b.textContent ? -1 : 1)
+$('div', names).append(...nameRows)
+const widen = (line, parts, room) => {
+  let low = 25, high = 151
+  while (high - low > .5) {
+    const k = (low + high) / 2
+    line.style.fontStretch = k + '%'
+    parts() > room ? high = k : low = k
+  }
+  line.style.fontStretch = low + '%'
+}
+const fitNames = () => nameRows.forEach(r => {
+  const all = [...r.children], room = r.clientWidth, gap = parseFloat(getComputedStyle(r).fontSize) * .22 * (all.length - 1)
+  for (const e of [r, ...all]) e.style.fontStretch = ''
+  if (phone.matches) all.forEach(b => widen(b, () => b.offsetWidth, room))      // one name on each line
+  else widen(r, () => all.reduce((w, b) => w + b.offsetWidth, gap), room)
+})
+new IntersectionObserver(([e], self) => {
+  if (!e.isIntersecting) return
+  self.disconnect()
+  for (const b of names.querySelectorAll('button')) b.style.setProperty('--picture', `url(/app/loops/${themes.find(t => t.name === b.textContent).id.replace('LiveWeather', 'LiveWeather-evening')}-wide.jpg)`)
+}, {rootMargin: '100%'}).observe(names)
+document.fonts.load('800 100px Flex').catch(() => {}).then(fitNames)
+phone.addEventListener('change', fitNames)
+
 // ---------- the dock ----------
 const thumbs = themes.map(t => {
   const b = document.createElement('button'), img = Object.assign(new Image(), {src: t.thumb, alt: '', width: 128, height: 72, loading: 'lazy'})
@@ -449,30 +517,20 @@ const thumbs = themes.map(t => {
   $('.themes').append(b)
   return [t, b]
 })
-function mark() {
+function markDock() {
   for (const [t, b] of thumbs) {
     b.setAttribute('aria-pressed', t.id === s.selected)
     b.classList.toggle('loading', next?.theme === t && !!current)
-    if (t.id === s.selected && mark.last !== t && mark.last) b.parentNode.scrollTo({left: b.offsetLeft - b.parentNode.clientWidth / 2 + 40, behavior: calm.matches ? 'auto' : 'smooth'})
+    if (t.id === s.selected && markDock.last !== t && markDock.last) b.parentNode.scrollTo({left: b.offsetLeft - b.parentNode.clientWidth / 2 + 40, behavior: calm.matches ? 'auto' : 'smooth'})
   }
-  mark.last = byId(s.selected)
-  $('.about').textContent = s.selected === 'LiveWeather' ? 'These clouds follow the time of day where you are.' : `This is ${mark.last.name}, one of ${themes.length} live wallpapers.`
-  $('.dock b').textContent = mark.last.name
-  $('.dock span').textContent = next && current ? 'Loading' : mark.last.workshop ? 'From the Workshop' : 'Comes with Arkuzo'
+  markDock.last = byId(s.selected)
+  $('.about').textContent = s.selected === 'LiveWeather' ? 'These clouds follow the time of day where you are.' : `This is ${markDock.last.name}, one of ${themes.length} live wallpapers.`
+  $('.dock b').textContent = markDock.last.name
+  $('.dock span').textContent = next && current ? 'Loading' : markDock.last.workshop ? 'From the Workshop' : 'Comes with Arkuzo'
 }
 appButton.onclick = () => openWindow(win.classList.contains('closed'))
 
 // ---------- buttons ----------
-for (const b of document.querySelectorAll('.btn')) {
-  b.onpointermove = e => {
-    if (calm.matches || e.pointerType !== 'mouse') return
-    const r = b.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top
-    b.style.setProperty('--mx', x + 'px')
-    b.style.setProperty('--my', y + 'px')
-    b.style.translate = `${(x - r.width / 2) * .08}px ${(y - r.height / 2) * .16}px`
-  }
-  b.onpointerleave = () => { b.style.translate = '' }
-}
 for (const b of document.querySelectorAll('.get')) b.addEventListener('click', () => {
   const text = b.querySelector('span')
   text.textContent = 'Download started'

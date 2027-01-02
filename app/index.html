@@ -11,16 +11,16 @@
   <meta property="og:url" content="https://arkuzo.lol/app/">
   <meta property="og:title" content="Arkuzo, live wallpapers for Windows">
   <meta property="og:description" content="Try the real app in your browser, then install it for free.">
-  <meta property="og:image" content="https://arkuzo.lol/app/share.jpg">
+  <meta property="og:image" content="https://arkuzo.lol/app/share-glass.jpg">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="../assets/icon-512.png" type="image/png">
-  <link rel="preload" href="../assets/fonts/manrope.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="app.css?v=1.13.4-ad6158">
+  <link rel="preload" href="../assets/fonts/google-sans-flex.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="app.css?v=1.13.4-ca2abf">
   <script>
     // The sky before the wallpaper is there, by the clock of the visitor
-    (function (h, d) { d.dataset.sky = h < 7 || h > 19 ? 'night' : h < 11 ? 'morning' : h < 17 ? 'midday' : 'evening'; if (d.dataset.sky !== 'night') d.classList.add('bright') })(new Date().getHours(), document.documentElement)
+    (function (h, d) { d.dataset.sky = h < 7 || h > 19 ? 'night' : h < 11 ? 'morning' : h < 17 ? 'midday' : 'evening'; if (d.dataset.sky !== 'night' && !/theme=(?!LiveWeather)/.test(location.search)) d.classList.add('bright') })(new Date().getHours(), document.documentElement)
   </script>
-  <script type="module" src="app.js?v=1.13.4-ad6158"></script>
+  <script type="module" src="app.js?v=1.13.4-ca2abf"></script>
 </head>
 <body>
 <div class="screen">
@@ -54,17 +54,32 @@
   </section>
 </div>
 <main>
-  <h2>It rests when you play</h2>
-  <p class="lead">When a game or a maximized window covers the desktop, Arkuzo stops drawing and leaves a still picture. Your graphics card is free for the game.</p>
-  <dl>
-    <div><dt>Your own files</dt><dd>Drop a video, picture or GIF into the window and it becomes a wallpaper.</dd></div>
-    <div><dt>Every display</dt><dd>Give each one its own theme, or one for the day and one for the night.</dd></div>
-    <div><dt>Seven widgets</dt><dd>Clock, PC readings, graphics card, weather, music, AI agents and profiles, in ten styles.</dd></div>
-  </dl>
-  <div class="end">
-    <a class="btn get" href="https://github.com/arkuzodev/arkuzo-wallpaper-app/releases/latest/download/Arkuzo.exe" rel="noreferrer"><svg class="down" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M6.5 10 12 15.5 17.5 10"/><path d="M4.5 20.5h15"/></svg><span>Install now</span></a>
-    <ol><li>Open Arkuzo.exe on your PC.</li><li>Choose a folder.</li><li>Pick a wallpaper.</li></ol>
-  </div>
+  <section class="rest">
+    <div class="pin">
+      <video muted loop playsinline preload="none" aria-hidden="true"></video>
+      <div class="game" aria-hidden="true"><img src="game.webp" alt="" width="1600" height="900" loading="lazy"></div>
+      <div class="says">
+        <h2>It rests when you play</h2>
+        <p>When a game or a maximized window covers the desktop, Arkuzo stops drawing and leaves a still picture. Your graphics card is free for the game.</p>
+      </div>
+      <p class="count" aria-hidden="true"><b>30</b><span>wallpaper frames a second</span></p>
+    </div>
+  </section>
+  <section class="names"><h2></h2><div></div></section>
+  <section class="facts">
+    <dl>
+      <div><dt>Your own files</dt><dd>Drop a video, picture or GIF into the window and it becomes a wallpaper.</dd></div>
+      <div><dt>Every display</dt><dd>Give each one its own theme, or one for the day and one for the night.</dd></div>
+      <div><dt>Seven widgets</dt><dd>Clock, PC readings, graphics card, weather, music, AI agents and profiles, in ten styles.</dd></div>
+    </dl>
+  </section>
+  <section class="end">
+    <h2>Put it on your own desktop</h2>
+    <div>
+      <a class="btn get" href="https://github.com/arkuzodev/arkuzo-wallpaper-app/releases/latest/download/Arkuzo.exe" rel="noreferrer"><svg class="down" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M6.5 10 12 15.5 17.5 10"/><path d="M4.5 20.5h15"/></svg><span>Install now</span></a>
+      <ol><li>Open Arkuzo.exe on your PC.</li><li>Choose a folder.</li><li>Pick a wallpaper.</li></ol>
+    </div>
+  </section>
 </main>
 <footer><span>© 2026 arkuzo</span><span>The PC readings, weather and music on this page are examples.</span><nav><a href="../impressum.html">Impressum</a><a href="../privacy.html">Privacy</a></nav></footer>
 </body>

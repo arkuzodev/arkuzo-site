@@ -15,7 +15,7 @@ class Server(http.server.ThreadingHTTPServer):
 
 SECONDS, FADE, FPS = 10, 1, 30
 SIZES = {'tall': (360, 780, 2), 'wide': (1280, 720, 1), 'home': (1920, 1080, 1)}
-HOME = dict(LiveWeather='Evening', ForlornHope='', StormWatch='', Glasshouse='', DeadAir='', EmberTide='')      # shown on the start page, in full HD
+HOME = dict(LiveWeather='Evening', RedField='', LastTrain='', ForlornHope='', StormWatch='', Glasshouse='', DeadAir='', EmberTide='')      # shown on the start page, in full HD
 HOUR = dict(Glasshouse=14, AlpineLake=14, SlotCanyon=12, LastTrain=17)      # the others are at their best at night
 # The clocks and timers belong to the film once film() was called, so every picture is drawn at its own time.
 CLOCK = """(() => {
@@ -83,6 +83,7 @@ def film(job):
     size = subprocess.check_output(['ffprobe', '-v', 'error', '-show_entries', 'stream=width,height', '-of', 'csv=p=0', name + '.mp4'], text=True).strip()
     assert size == f'{w * k},{h * k}', (name, size)
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', name + '.mp4', '-frames:v', '1', '-q:v', '3' if shape == 'home' else '5', name + '.jpg'])
+    if shape == 'home': subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', name + '.mp4', '-c:v', 'libsvtav1', '-preset', '5', '-crf', '42', '-g', '150', '-pix_fmt', 'yuv420p10le', '-color_primaries', 'bt709', '-color_trc', 'iec61966-2-1', '-movflags', '+faststart', '-an', name + '.av1.mp4'])      # half the size, for browsers that can play it
     if shape == 'home': subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', name + '.jpg', '-vf', 'scale=320:-1:flags=lanczos', '-q:v', '3', name + '-small.jpg'])
     print(name, round(Path(name + '.mp4').stat().st_size / 1e6, 1), 'MB', flush=True)
 
